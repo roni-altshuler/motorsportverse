@@ -22,7 +22,8 @@
   16,
   17,
   19,
-  20
+  20,
+  21
  ],
  "calendar": [
   {
@@ -231,6 +232,17 @@
    "venue": "Lusail International Circuit",
    "country": "QA",
    "date": "2026-11-08",
+   "completed": true,
+   "hasSprint": true
+  },
+  {
+   "round": 21,
+   "eventId": "4b3882a8-24b2-4321-aa12-d1847c989438",
+   "name": "Repsol Grand Prix of Portugal",
+   "shortName": "POR",
+   "venue": "Autódromo Internacional do Algarve",
+   "country": "PT",
+   "date": "2026-11-22",
    "completed": true,
    "hasSprint": true
   }
@@ -459,7 +471,7 @@
   {
    "round": 21,
    "eventId": "4b3882a8-24b2-4321-aa12-d1847c989438",
-   "name": "REPSOL GRAND PRIX OF PORTUGAL ",
+   "name": "Repsol Grand Prix of Portugal",
    "shortName": "POR",
    "venue": "Autódromo Internacional do Algarve",
    "place": "Portimao",
@@ -702,7 +714,7 @@
    "number": 27,
    "nationality": "ES",
    "manufacturer": "Ducati",
-   "team": "BK8 Gresini Racing MotoGP"
+   "team": "Ducati Lenovo Team"
   },
   {
    "code": "ESP",
@@ -760,7 +772,7 @@
    "nationality": "ES",
    "manufacturer": "Ducati",
    "team": "Ducati Lenovo Team",
-   "points": 419
+   "points": 427
   },
   {
    "code": "MAR",
@@ -769,7 +781,7 @@
    "nationality": "ES",
    "manufacturer": "Aprilia",
    "team": "Aprilia Racing",
-   "points": 371
+   "points": 396
   },
   {
    "code": "BEZ",
@@ -778,7 +790,7 @@
    "nationality": "IT",
    "manufacturer": "Aprilia",
    "team": "Aprilia Racing",
-   "points": 351
+   "points": 388
   },
   {
    "code": "ACO",
@@ -787,7 +799,7 @@
    "nationality": "ES",
    "manufacturer": "KTM",
    "team": "Red Bull KTM Factory Racing",
-   "points": 304
+   "points": 310
   },
   {
    "code": "OGU",
@@ -796,7 +808,7 @@
    "nationality": "JP",
    "manufacturer": "Aprilia",
    "team": "SuperFile Trackhouse MotoGP Team",
-   "points": 294
+   "points": 309
   },
   {
    "code": "GIA",
@@ -805,7 +817,7 @@
    "nationality": "IT",
    "manufacturer": "Ducati",
    "team": "Pertamina Enduro VR46 Racing Team",
-   "points": 275
+   "points": 291
   },
   {
    "code": "FE2",
@@ -814,7 +826,7 @@
    "nationality": "ES",
    "manufacturer": "Aprilia",
    "team": "SuperFile Trackhouse MotoGP Team",
-   "points": 258
+   "points": 283
   },
   {
    "code": "MAA",
@@ -823,7 +835,7 @@
    "nationality": "ES",
    "manufacturer": "Ducati",
    "team": "BK8 Gresini Racing MotoGP",
-   "points": 188
+   "points": 195
   },
   {
    "code": "BAG",
@@ -841,7 +853,7 @@
    "nationality": "IT",
    "manufacturer": "KTM",
    "team": "Red Bull KTM Tech3",
-   "points": 147
+   "points": 152
   },
   {
    "code": "ALD",
@@ -850,7 +862,7 @@
    "nationality": "ES",
    "manufacturer": "Ducati",
    "team": "BK8 Gresini Racing MotoGP",
-   "points": 129
+   "points": 139
   },
   {
    "code": "MAL",
@@ -859,7 +871,7 @@
    "nationality": "IT",
    "manufacturer": "Honda",
    "team": "Honda HRC Castrol",
-   "points": 117
+   "points": 124
   },
   {
    "code": "BIN",
@@ -868,7 +880,7 @@
    "nationality": "ZA",
    "manufacturer": "KTM",
    "team": "Red Bull KTM Factory Racing",
-   "points": 114
+   "points": 123
   },
   {
    "code": "QUA",
@@ -877,7 +889,7 @@
    "nationality": "FR",
    "manufacturer": "Yamaha",
    "team": "Monster Energy Yamaha MotoGP Team",
-   "points": 79
+   "points": 85
   },
   {
    "code": "MOR",
@@ -895,7 +907,7 @@
    "nationality": "IT",
    "manufacturer": "Ducati",
    "team": "Pertamina Enduro VR46 Racing Team",
-   "points": 70
+   "points": 71
   },
   {
    "code": "ZAR",
@@ -916,22 +928,31 @@
    "points": 33
   },
   {
-   "code": "RIN",
-   "name": "Alex Rins",
-   "number": 42,
-   "nationality": "ES",
-   "manufacturer": "Yamaha",
-   "team": "Monster Energy Yamaha MotoGP Team",
-   "points": 29
-  },
-  {
    "code": "MIL",
    "name": "Jack Miller",
    "number": 43,
    "nationality": "AU",
    "manufacturer": "Yamaha",
    "team": "Prima Pramac Yamaha MotoGP",
-   "points": 28
+   "points": 31
+  },
+  {
+   "code": "RIN",
+   "name": "Alex Rins",
+   "number": 42,
+   "nationality": "ES",
+   "manufacturer": "Yamaha",
+   "team": "Monster Energy Yamaha MotoGP Team",
+   "points": 31
+  },
+  {
+   "code": "LEC",
+   "name": "Iker Lecuona",
+   "number": 27,
+   "nationality": "ES",
+   "manufacturer": "Ducati",
+   "team": "Ducati Lenovo Team",
+   "points": 24
   },
   {
    "code": "RAZ",
@@ -949,15 +970,6 @@
    "nationality": "ES",
    "manufacturer": "KTM",
    "team": "Red Bull KTM Tech3",
-   "points": 17
-  },
-  {
-   "code": "LEC",
-   "name": "Iker Lecuona",
-   "number": 27,
-   "nationality": "ES",
-   "manufacturer": "Ducati",
-   "team": "BK8 Gresini Racing MotoGP",
    "points": 17
   },
   {
@@ -1054,23 +1066,23 @@
  "teamStandings": [
   {
    "name": "Aprilia",
-   "points": 1274
+   "points": 1376
   },
   {
    "name": "Ducati",
-   "points": 1271
+   "points": 1320
   },
   {
    "name": "KTM",
-   "points": 587
+   "points": 607
   },
   {
    "name": "Honda",
-   "points": 297
+   "points": 304
   },
   {
    "name": "Yamaha",
-   "points": 160
+   "points": 171
   }
  ],
  "results": {
@@ -7691,6 +7703,364 @@
      "team": "Pro Honda LCR"
     }
    ]
+  },
+  "21": {
+   "sprint": [
+    {
+     "code": "BEZ",
+     "position": 1,
+     "status": "INSTND",
+     "points": 12,
+     "manufacturer": "Aprilia",
+     "team": "Aprilia Racing"
+    },
+    {
+     "code": "FE2",
+     "position": 2,
+     "status": "INSTND",
+     "points": 9,
+     "manufacturer": "Aprilia",
+     "team": "SuperFile Trackhouse MotoGP Team"
+    },
+    {
+     "code": "MAA",
+     "position": 3,
+     "status": "INSTND",
+     "points": 7,
+     "manufacturer": "Ducati",
+     "team": "BK8 Gresini Racing MotoGP"
+    },
+    {
+     "code": "ACO",
+     "position": 4,
+     "status": "INSTND",
+     "points": 6,
+     "manufacturer": "KTM",
+     "team": "Red Bull KTM Factory Racing"
+    },
+    {
+     "code": "MAR",
+     "position": 5,
+     "status": "INSTND",
+     "points": 5,
+     "manufacturer": "Aprilia",
+     "team": "Aprilia Racing"
+    },
+    {
+     "code": "OGU",
+     "position": 6,
+     "status": "INSTND",
+     "points": 4,
+     "manufacturer": "Aprilia",
+     "team": "SuperFile Trackhouse MotoGP Team"
+    },
+    {
+     "code": "GIA",
+     "position": 7,
+     "status": "INSTND",
+     "points": 3,
+     "manufacturer": "Ducati",
+     "team": "Pertamina Enduro VR46 Racing Team"
+    },
+    {
+     "code": "QUA",
+     "position": 8,
+     "status": "INSTND",
+     "points": 2,
+     "manufacturer": "Yamaha",
+     "team": "Monster Energy Yamaha MotoGP Team"
+    },
+    {
+     "code": "LEC",
+     "position": 9,
+     "status": "INSTND",
+     "points": 1,
+     "manufacturer": "Ducati",
+     "team": "Ducati Lenovo Team"
+    },
+    {
+     "code": "MIL",
+     "position": 10,
+     "status": "INSTND",
+     "points": 0,
+     "manufacturer": "Yamaha",
+     "team": "Prima Pramac Yamaha MotoGP"
+    },
+    {
+     "code": "BAS",
+     "position": 11,
+     "status": "INSTND",
+     "points": 0,
+     "manufacturer": "KTM",
+     "team": "Red Bull KTM Tech3"
+    },
+    {
+     "code": "DIX",
+     "position": 12,
+     "status": "INSTND",
+     "points": 0,
+     "manufacturer": "Honda",
+     "team": "Honda HRC Castrol"
+    },
+    {
+     "code": "ESP",
+     "position": 13,
+     "status": "INSTND",
+     "points": 0,
+     "manufacturer": "KTM",
+     "team": "Red Bull KTM Tech3"
+    },
+    {
+     "code": "RIN",
+     "position": 14,
+     "status": "INSTND",
+     "points": 0,
+     "manufacturer": "Yamaha",
+     "team": "Monster Energy Yamaha MotoGP Team"
+    },
+    {
+     "code": "MAL",
+     "position": 15,
+     "status": "INSTND",
+     "points": 0,
+     "manufacturer": "Honda",
+     "team": "Honda HRC Castrol"
+    },
+    {
+     "code": "MOF",
+     "position": 16,
+     "status": "INSTND",
+     "points": 0,
+     "manufacturer": "Ducati",
+     "team": "Pertamina Enduro VR46 Racing Team"
+    },
+    {
+     "code": "MAM",
+     "position": null,
+     "status": "OUTSTND",
+     "points": 0,
+     "manufacturer": "Ducati",
+     "team": "Ducati Lenovo Team"
+    },
+    {
+     "code": "BIN",
+     "position": null,
+     "status": "OUTSTND",
+     "points": 0,
+     "manufacturer": "KTM",
+     "team": "Red Bull KTM Factory Racing"
+    },
+    {
+     "code": "ALD",
+     "position": null,
+     "status": "OUTSTND",
+     "points": 0,
+     "manufacturer": "Ducati",
+     "team": "BK8 Gresini Racing MotoGP"
+    },
+    {
+     "code": "ZAR",
+     "position": null,
+     "status": "OUTSTND",
+     "points": 0,
+     "manufacturer": "Honda",
+     "team": "Castrol Honda LCR"
+    },
+    {
+     "code": "MOR",
+     "position": null,
+     "status": "OUTSTND",
+     "points": 0,
+     "manufacturer": "Honda",
+     "team": "Pro Honda LCR"
+    },
+    {
+     "code": "FER",
+     "position": null,
+     "status": "OUTSTND",
+     "points": 0,
+     "manufacturer": "Yamaha",
+     "team": "Prima Pramac Yamaha MotoGP"
+    }
+   ],
+   "feature": [
+    {
+     "code": "BEZ",
+     "position": 1,
+     "status": "INSTND",
+     "points": 25,
+     "manufacturer": "Aprilia",
+     "team": "Aprilia Racing"
+    },
+    {
+     "code": "MAR",
+     "position": 2,
+     "status": "INSTND",
+     "points": 20,
+     "manufacturer": "Aprilia",
+     "team": "Aprilia Racing"
+    },
+    {
+     "code": "FE2",
+     "position": 3,
+     "status": "INSTND",
+     "points": 16,
+     "manufacturer": "Aprilia",
+     "team": "SuperFile Trackhouse MotoGP Team"
+    },
+    {
+     "code": "GIA",
+     "position": 4,
+     "status": "INSTND",
+     "points": 13,
+     "manufacturer": "Ducati",
+     "team": "Pertamina Enduro VR46 Racing Team"
+    },
+    {
+     "code": "OGU",
+     "position": 5,
+     "status": "INSTND",
+     "points": 11,
+     "manufacturer": "Aprilia",
+     "team": "SuperFile Trackhouse MotoGP Team"
+    },
+    {
+     "code": "ALD",
+     "position": 6,
+     "status": "INSTND",
+     "points": 10,
+     "manufacturer": "Ducati",
+     "team": "BK8 Gresini Racing MotoGP"
+    },
+    {
+     "code": "BIN",
+     "position": 7,
+     "status": "INSTND",
+     "points": 9,
+     "manufacturer": "KTM",
+     "team": "Red Bull KTM Factory Racing"
+    },
+    {
+     "code": "MAM",
+     "position": 8,
+     "status": "INSTND",
+     "points": 8,
+     "manufacturer": "Ducati",
+     "team": "Ducati Lenovo Team"
+    },
+    {
+     "code": "MAL",
+     "position": 9,
+     "status": "INSTND",
+     "points": 7,
+     "manufacturer": "Honda",
+     "team": "Honda HRC Castrol"
+    },
+    {
+     "code": "LEC",
+     "position": 10,
+     "status": "INSTND",
+     "points": 6,
+     "manufacturer": "Ducati",
+     "team": "Ducati Lenovo Team"
+    },
+    {
+     "code": "BAS",
+     "position": 11,
+     "status": "INSTND",
+     "points": 5,
+     "manufacturer": "KTM",
+     "team": "Red Bull KTM Tech3"
+    },
+    {
+     "code": "QUA",
+     "position": 12,
+     "status": "INSTND",
+     "points": 4,
+     "manufacturer": "Yamaha",
+     "team": "Monster Energy Yamaha MotoGP Team"
+    },
+    {
+     "code": "MIL",
+     "position": 13,
+     "status": "INSTND",
+     "points": 3,
+     "manufacturer": "Yamaha",
+     "team": "Prima Pramac Yamaha MotoGP"
+    },
+    {
+     "code": "RIN",
+     "position": 14,
+     "status": "INSTND",
+     "points": 2,
+     "manufacturer": "Yamaha",
+     "team": "Monster Energy Yamaha MotoGP Team"
+    },
+    {
+     "code": "MOF",
+     "position": 15,
+     "status": "INSTND",
+     "points": 1,
+     "manufacturer": "Ducati",
+     "team": "Pertamina Enduro VR46 Racing Team"
+    },
+    {
+     "code": "ESP",
+     "position": 16,
+     "status": "INSTND",
+     "points": 0,
+     "manufacturer": "KTM",
+     "team": "Red Bull KTM Tech3"
+    },
+    {
+     "code": "DIX",
+     "position": 17,
+     "status": "INSTND",
+     "points": 0,
+     "manufacturer": "Honda",
+     "team": "Honda HRC Castrol"
+    },
+    {
+     "code": "FER",
+     "position": 18,
+     "status": "INSTND",
+     "points": 0,
+     "manufacturer": "Yamaha",
+     "team": "Prima Pramac Yamaha MotoGP"
+    },
+    {
+     "code": "MOR",
+     "position": null,
+     "status": "OUTSTND",
+     "points": 0,
+     "manufacturer": "Honda",
+     "team": "Pro Honda LCR"
+    },
+    {
+     "code": "MAA",
+     "position": null,
+     "status": "OUTSTND",
+     "points": 0,
+     "manufacturer": "Ducati",
+     "team": "BK8 Gresini Racing MotoGP"
+    },
+    {
+     "code": "ACO",
+     "position": null,
+     "status": "OUTSTND",
+     "points": 0,
+     "manufacturer": "KTM",
+     "team": "Red Bull KTM Factory Racing"
+    },
+    {
+     "code": "ZAR",
+     "position": null,
+     "status": "NOTFINISHFIRST",
+     "points": 0,
+     "manufacturer": "Honda",
+     "team": "Castrol Honda LCR"
+    }
+   ]
   }
  },
  "qualifying": {
@@ -8143,6 +8513,30 @@
    "MOR",
    "DIX",
    "VIN"
+  ],
+  "21": [
+   "BEZ",
+   "MAM",
+   "GIA",
+   "FE2",
+   "MAA",
+   "ACO",
+   "MAR",
+   "ALD",
+   "ZAR",
+   "BIN",
+   "MOR",
+   "LEC",
+   "MIL",
+   "MAL",
+   "OGU",
+   "FER",
+   "DIX",
+   "ESP",
+   "RIN",
+   "QUA",
+   "MOF",
+   "BAS"
   ]
  }
 }
