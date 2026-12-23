@@ -6,6 +6,42 @@ export interface RaceContender {
   win: number;
   podium: number | null;
 }
+export interface Ranking {
+  code: string;
+  name: string;
+  team: string;
+  color?: string;
+  points: number | null;
+  history: number[];
+  position: number | null;
+  wins: number;
+  podiums: number;
+  starts: number;
+}
+export interface SeasonTable {
+  scope: string;
+  label: string;
+  through: number;
+  basis: 'standings' | 'results';
+  entries: Ranking[];
+}
+export interface Replay {
+  // Each score is computed from earlier sessions in the same series, year and scope.
+  probabilities: [code: string, chance: number][];
+  baseline: string;
+  rounds: number;
+  hits: number;
+  baselineHits: number;
+  evaluated: number;
+}
+export interface Classification {
+  replay?: Replay;
+  scope: string;
+  label: string;
+  basis: 'verified' | 'saved' | 'results';
+  // Compact on the wire. Names shared across a season live in the roster.
+  rows: [code: string, finish: number, predicted: number | null][];
+}
 export interface RaceEvent {
   id: string;
   slug: string;
@@ -22,6 +58,9 @@ export interface RaceEvent {
   contenders: RaceContender[];
   session: string;
   calibrated: boolean;
+  sessions?: Classification[];
+  forecasts?: { session: string; contenders: RaceContender[]; date: string | null }[];
+  start?: string | null;
 }
 export interface SeriesEvidence {
   slug: string;
@@ -34,9 +73,17 @@ export interface SeriesEvidence {
   modelError: number | null;
   baselineError: number | null;
   note: string;
+  scope?: string;
+  source?: string;
+  preview?: boolean;
+  attribution?: string;
+  names?: Record<string, string>;
+  tables?: SeasonTable[];
 }
 export interface RaceFeed {
   asOf: string;
+  season?: number;
+  asOfTime?: number;
   events: RaceEvent[];
   series: SeriesEvidence[];
 }

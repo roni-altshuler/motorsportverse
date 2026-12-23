@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 
 import "./globals.css";
+import "./race-hub.css";
 
 export const viewport: Viewport = {
   colorScheme: "dark",
@@ -66,13 +67,13 @@ const jetbrains = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://roni-altshuler.github.io/motorsportverse/"),
-  title: "MotorsportVerse — every grid, every possibility",
+  title: "MotorsportVerse — Race results, standings and AI forecasts",
   description:
-    "Follow the racing calendar, explore AI race predictions, and see the evidence behind every forecast. Formula 1, MotoGP, NASCAR and more in one race centre.",
+    "Explore past seasons, compare drivers, and follow the racing calendar and published AI forecasts across motorsport.",
   openGraph: {
-    title: "MotorsportVerse — every grid, every possibility",
+    title: "MotorsportVerse — Race results, standings and AI forecasts",
     description:
-      "Your racing world, connected. Race calendars, published AI forecasts and honest model comparisons across motorsport.",
+      "Compare drivers, explore racing history and review the results behind published AI forecasts.",
     images: ["brand/motorsportverse-logo.png"],
     type: "website",
   },

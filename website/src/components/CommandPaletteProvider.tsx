@@ -9,6 +9,9 @@ export function CommandPaletteProvider() {
 
   const items: PaletteItem[] = [
     { id: "home", label: "Home", group: "Pages", href: "/", keywords: "landing start" },
+    { id: "standings", label: "Standings", group: "Pages", href: "/?view=standings#race-centre", keywords: "points season results" },
+    { id: "compare", label: "Compare drivers", group: "Pages", href: "/?view=compare#race-centre", keywords: "head to head stats" },
+    { id: "records", label: "Model track records", group: "Pages", href: "/track-record", keywords: "forecasts accuracy" },
     { id: "projects", label: "All projects", group: "Pages", href: "/projects", keywords: "catalog directory grid" },
     { id: "docs", label: "Documentation", group: "Pages", href: "/docs", keywords: "guide api reference" },
     { id: "contribute", label: "Contribute", group: "Pages", href: "/contribute", keywords: "add sport build" },
@@ -22,10 +25,10 @@ export function CommandPaletteProvider() {
     })),
     {
       id: "gh",
-      label: "GitHub organization",
+      label: "GitHub repository",
       hint: "external",
       group: "Links",
-      href: "https://github.com/motorsportverse",
+      href: "https://github.com/roni-altshuler/motorsportverse",
       external: true,
       keywords: "source code repo",
     },

@@ -1,171 +1,206 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { ForecastExplorer } from './ForecastExplorer';
-import { displayDate, isStale, raceStatus, type RaceEvent, type RaceFeed } from '@/lib/race-centre';
+import { displayDate, raceStatus, type RaceEvent, type RaceFeed } from '@/lib/race-centre';
+import { Icon } from './Icon';
+import { Spotlight } from './Spotlight';
+import { RaceDetails } from './RaceDetails';
+import { SeasonStats } from './SeasonStats';
+import { goToSeason, navigate, section, useSeasonQuery } from './seasonNavigation';
 
 const STORAGE = 'motorsportverse:favourite-series:v1';
-const utcDay = () => new Date().toISOString().slice(0, 10);
-function subscribeDay(onChange: () => void) {
-  const timer = window.setInterval(onChange, 60000);
+const STATUS = { upcoming: 'Upcoming', completed: 'Results recorded', awaiting: 'Awaiting results', undated: 'Schedule pending' };
+const subscribePrefs = () => () => {};
+const readPrefs = () => {
+  try { return localStorage.getItem(STORAGE) ?? '[]'; } catch { return '[]'; }
+};
+function parsePrefs(text: string): string[] {
+  try {
+    const ids: unknown = JSON.parse(text);
+    if (Array.isArray(ids)) return ids.filter(id => typeof id === 'string');
+  } catch { /* Ignore broken preferences. */ }
+  return [];
+}
+function subscribeTime(fn: () => void) {
+  const timer = window.setInterval(fn, 30000);
   return () => window.clearInterval(timer);
 }
-// The first browser snapshot seeds preferences and a shared link after hydration.
-// Subsequent navigation is handled by the popstate listener, and preferences by
-// the follow button. A string snapshot remains stable between unchanged reads.
-function initialBrowserSnapshot() {
-  let saved = '[]';
-  try { saved = localStorage.getItem(STORAGE) ?? '[]'; } catch { /* Session-only favourites. */ }
-  return JSON.stringify([window.location.search, saved]);
-}
-const subscribeInitialBrowser = () => () => {};
-const VERDICTS: Record<string, string> = {
-  better: 'Beating the baseline', worse: 'Behind the baseline', inconclusive: 'No clear edge yet',
-  insufficient: 'Building the evidence', unavailable: 'Not yet benchmarked',
-};
-const STATUS = { upcoming: 'Upcoming', completed: 'Results recorded', awaiting: 'Awaiting results', undated: 'Schedule pending' };
+const clock = () => Math.floor(Date.now() / 1000) * 1000;
+const tabs = [['recent', 'Results'], ['upcoming', 'Upcoming'], ['all', 'Full calendar']] as const;
 
-export function RaceCentre({ feed }: { feed: RaceFeed }) {
-  const today = useSyncExternalStore(subscribeDay, utcDay, () => feed.asOf);
-  const browserSnapshot = useSyncExternalStore(subscribeInitialBrowser, initialBrowserSnapshot, () => null);
-  const [initializedFrom, setInitializedFrom] = useState<string | null>(null);
-  const [favourites, setFavourites] = useState<string[]>([]);
-  const [series, setSeries] = useState('all');
-  const [view, setView] = useState('upcoming');
+export function RaceCentre({ feed, years = [] }: { feed: RaceFeed; years?: number[] }) {
+  const params = useSeasonQuery();
+  const saved = useSyncExternalStore(subscribePrefs, readPrefs, () => '[]');
+  const [prefs, setPrefs] = useState<string[]>();
+  const favourites = prefs ?? parsePrefs(saved);
+  const view = params.get('view');
+  const stats = view === 'standings' || view === 'compare';
+  const linked = feed.events.find(e => e.id === params.get('race'));
+  const requested = linked?.slug ?? params.get('series') ?? undefined;
+  const laterSeason = years.filter(y => feed.season && y > feed.season).at(-1);
+  const choices = feed.series.filter(s => stats ? s.tables?.length : feed.events.some(e => e.slug === s.slug));
+  const active = choices.find(s => s.slug === requested);
+  const series = stats ? active ?? choices[0] : active;
+  const filter = series?.slug ?? (requested === 'favourites' ? 'favourites' : 'all');
+  const rail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const selected = rail.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]');
+    if (selected && rail.current) {
+      const offset = selected.getBoundingClientRect().left - rail.current.getBoundingClientRect().left;
+      if (offset < 0 || offset + selected.offsetWidth > rail.current.clientWidth) {
+        rail.current.scrollLeft += offset - (rail.current.clientWidth - selected.offsetWidth) / 2;
+      }
+    }
+  }, [filter, view]);
+  const heading = !stats ? 'Race centre' : view === 'standings' ? 'Standings' : 'Head to head';
+  function selectSeries(slug: string) {
+    const next = section(params, stats ? view : 'races', slug);
+    next.delete('schedule');
+    navigate(next);
+  }
+  function selectYear(year: number) {
+    const next = section(params, stats ? view : 'races', requested);
+    for (const key of ['schedule', 'left', 'right']) next.delete(key);
+    goToSeason(year, next);
+  }
+  return <div className="shell hub">
+    <Spotlight feed={feed} />
+    <section id="race-centre" aria-labelledby="race-centre-title">
+      <div className="workspace-title">
+        <h2 id="race-centre-title">{heading}</h2>
+        {years.length > 0 && <label className="season-picker">
+          <Icon name="calendar" />
+          <select aria-label="Season" value={feed.season} onChange={e => selectYear(Number(e.target.value))}>
+            {years.map(year => <option key={year} value={year}>{year} season</option>)}
+          </select><Icon name="down" size={14} />
+        </label>}
+      </div>
+      {choices.length > 0 && <div className="series-filters" ref={rail} role="group" aria-label="Filter by racing series">
+        {!stats && <>
+          <button aria-pressed={filter === 'all'} onClick={() => selectSeries('all')}>All series</button>
+          <button aria-label="★ Following" aria-pressed={filter === 'favourites'} onClick={() => selectSeries('favourites')}><Icon name="star" size={14} />Following</button>
+        </>}
+        {choices.map(s => <button key={s.slug} aria-pressed={filter === s.slug} onClick={() => selectSeries(s.slug)}>
+          <i style={{ background: s.accent }} />{s.sport}</button>)}
+      </div>}
+      {choices.length > 0 && requested && !active && !['all', 'favourites'].includes(requested) &&
+        <p className="source-note">{requested.replace('-predictions', '').toUpperCase()} has no published {stats ? 'table' : 'calendar'} for {feed.season}. Showing available series.</p>}
+      {stats ? series ? <SeasonStats key={series.slug} view={view} series={series} events={feed.events.filter(e => e.slug === series.slug)} />
+        : <div className="empty-state"><p>Season statistics will appear once results are available.</p>
+          <button className="secondary" onClick={() => navigate(new URLSearchParams())}>Explore the calendar</button></div>
+        : <Schedule key={filter + (linked?.id ?? '')} laterSeason={laterSeason} feed={feed} favourites={favourites} setPrefs={setPrefs} filter={filter} linked={linked} />}
+      <div className="hub-links"><Link href="/projects">Explore all series <Icon name="arrow" /></Link>
+        <Link href="/docs">How predictions work <Icon name="arrow" /></Link></div>
+    </section>
+  </div>;
+}
+
+function Schedule({ feed, filter, linked, favourites, setPrefs, laterSeason }: {
+  feed: RaceFeed; filter: string; linked?: RaceEvent; laterSeason?: number; favourites: string[]; setPrefs: (ids: string[]) => void;
+}) {
+  const params = useSeasonQuery();
+  const time = useSyncExternalStore(subscribeTime, clock, () => feed.asOfTime ?? Date.parse(feed.asOf));
+  const today = new Date(time).toISOString().slice(0, 10);
   const [query, setQuery] = useState('');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [readyOnly, setReadyOnly] = useState(false);
-  const [shareMessage, setShareMessage] = useState('');
   const [limit, setLimit] = useState(8);
-  // Adjust once when the hydration snapshot arrives, before rendering children.
-  // This avoids an effect-driven second render of stale date/link/preferences.
-  if (initializedFrom === null && browserSnapshot !== null) {
-    setInitializedFrom(browserSnapshot);
-    const [search, saved] = JSON.parse(browserSnapshot) as [string, string];
-    try {
-      const parsed: unknown = JSON.parse(saved);
-      if (Array.isArray(parsed)) setFavourites(parsed.filter((s): s is string => typeof s === 'string' && feed.series.some(p => p.slug === s)));
-    } catch { /* Invalid saved preferences must not block browsing. */ }
-    const race = feed.events.find(e => e.id === new URLSearchParams(search).get('race'));
-    if (race) {
-      setSelectedId(race.id); setSeries(race.slug);
-      setView(race.completed ? 'recent' : raceStatus(race, today) === 'upcoming' ? 'upcoming' : 'all');
+  const [picked, setPicked] = useState<string>();
+  const list = useRef<HTMLDivElement>(null);
+  const detail = useRef<HTMLElement>(null);
+  const scoped = feed.events.filter(e => filter === 'all' || filter === e.slug || filter === 'favourites' && favourites.includes(e.slug));
+  const upcoming = (e: RaceEvent) => raceStatus(e, today) === 'upcoming' && (!e.start || Date.parse(e.start) > time);
+  const defaultView = scoped.some(upcoming) ? 'upcoming' : scoped.some(e => e.completed) ? 'recent' : 'all';
+  const schedule = linked ? linked.completed ? 'recent' : upcoming(linked) ? 'upcoming' : 'all'
+    : tabs.find(([id]) => params.get('schedule') === id)?.[0] ?? defaultView;
+  const ready = (e: RaceEvent) => upcoming(e) && e.contenders.length > 0 && (!e.forecasts || e.forecasts.some(m => m.date && m.date >= today));
+  const term = query.toLowerCase().trim();
+  const filtered = scoped.filter(e =>
+    (schedule === 'all' || (schedule === 'upcoming' ? upcoming(e) : e.completed))
+    && (!readyOnly || ready(e))
+    && `${e.name} ${e.sport} ${e.location}`.toLowerCase().includes(term))
+    .sort((a, b) => {
+      const order = schedule === 'recent' ? -1 : 1;
+      return Number(!a.date) - Number(!b.date) || order * ((a.date ?? '').localeCompare(b.date ?? '') || a.round - b.round)
+        || a.sport.localeCompare(b.sport);
+    });
+  const selected = filtered.find(e => e.id === (picked ?? linked?.id)) ?? filtered[0];
+  const visible = filtered.slice(0, limit);
+  if (selected && !visible.includes(selected)) visible.unshift(selected);
+  const series = feed.series.find(s => s.slug === selected?.slug);
+  const pool = scoped.filter(e => e.id !== selected?.id && e.slug === selected?.slug && e.sessions?.some(s => s.replay))
+    .sort((a, b) => b.round - a.round);
+  function playAnother() {
+    const race = pool.find(e => e.round < selected.round) ?? pool[0];
+    if (!race) return;
+    const session = race.sessions!.find(s => s.replay)!;
+    navigate(new URLSearchParams({ race: race.id, mode: 'replay', session: session.label }), { scroll: true });
+  }
+  const following = selected && favourites.includes(selected.slug);
+  const emptyFavourites = filter === 'favourites' && !scoped.length;
+  function follow() {
+    const next = following ? favourites.filter(id => id !== selected.slug) : [...favourites, selected.slug];
+    setPrefs(next);
+    try { localStorage.setItem(STORAGE, JSON.stringify(next)); } catch { /* Session-only. */ }
+  }
+  function switchTab(tab: string, only = false) {
+    const next = section(params, 'races', filter);
+    next.set('schedule', tab);
+    setReadyOnly(only); setPicked(undefined); setLimit(8);
+    navigate(next, { replace: true });
+  }
+  useEffect(() => { if (list.current) list.current.scrollTop = 0; }, [schedule, query, readyOnly]);
+  useEffect(() => {
+    if (linked && window.matchMedia?.('(max-width: 760px)').matches) detail.current?.scrollIntoView();
+  }, [linked]);
+  function pick(event: RaceEvent) {
+    setPicked(event.id);
+    if (window.matchMedia?.('(max-width: 760px)').matches) {
+      detail.current?.focus({ preventScroll: true });
+      detail.current?.scrollIntoView();
     }
   }
-  useEffect(() => {
-    const openSharedRace = () => {
-      const id = new URLSearchParams(window.location.search).get('race');
-      const race = feed.events.find(e => e.id === id);
-      if (race) {
-        setSelectedId(race.id); setSeries(race.slug);
-        setView(race.completed ? 'recent' : raceStatus(race, utcDay()) === 'upcoming' ? 'upcoming' : 'all');
-        setLimit(8); setReadyOnly(false); setQuery('');
-      }
-    };
-    window.addEventListener('popstate', openSharedRace);
-    return () => window.removeEventListener('popstate', openSharedRace);
-  }, [feed.events]);
-  function toggleFavourite(slug: string) {
-    const next = favourites.includes(slug) ? favourites.filter(s => s !== slug) : [...favourites, slug];
-    setFavourites(next);
-    try { localStorage.setItem(STORAGE, JSON.stringify(next)); } catch { /* Session-only favourites. */ }
-  }
-  const filtered = useMemo(() => feed.events.filter(event => {
-    const status = raceStatus(event, today);
-    return (series === 'all' || series === 'favourites' && favourites.includes(event.slug) || series === event.slug)
-      && (view === 'all' || view === 'upcoming' && status === 'upcoming' || view === 'recent' && status === 'completed')
-      && (!readyOnly || status === 'upcoming' && event.contenders.length > 0)
-      && `${event.name} ${event.sport} ${event.location}`.toLowerCase().includes(query.toLowerCase().trim());
-  }).sort((a, b) => {
-    const direction = view === 'recent' ? -1 : 1;
-    return direction * (a.date ?? '9999').localeCompare(b.date ?? '9999') || a.round - b.round || a.sport.localeCompare(b.sport);
-  }), [feed.events, series, view, query, today, favourites, readyOnly]);
-  const selected = filtered.find(event => event.id === selectedId) ?? filtered[0];
-  const visible = filtered.slice(0, limit);
-  // Keep a directly linked race visible even outside the first calendar page.
-  if (selected && !visible.some(event => event.id === selected.id)) visible.unshift(selected);
-  const evidence = feed.series.find(s => s.slug === selected?.slug);
-  const awaiting = feed.events.filter(e => raceStatus(e, today) === 'awaiting').length;
-  const upcoming = feed.events.filter(e => raceStatus(e, today) === 'upcoming').length;
-  const canShowForecast = selected && raceStatus(selected, today) === 'upcoming' && selected.contenders.length > 0;
-  const ready = feed.events.filter(e => raceStatus(e, today) === 'upcoming' && e.contenders.length > 0).length;
-  const weekEnd = new Date(`${today}T00:00:00Z`); weekEnd.setUTCDate(weekEnd.getUTCDate() + 7);
-  const thisWeek = feed.events.filter(e => raceStatus(e, today) === 'upcoming' && e.date! < weekEnd.toISOString().slice(0, 10)).length;
-  async function shareRace() {
-    if (!selected) return;
-    const url = new URL(window.location.href); url.searchParams.set('race', selected.id); url.hash = 'race-centre';
-    try { await navigator.clipboard.writeText(url.toString()); setShareMessage('Race link copied.'); }
-    catch { setShareMessage(url.toString()); }
-  }
-
-  return <section id="race-centre" className="race-centre shell" aria-labelledby="race-centre-title">
-    <div className="race-centre-heading">
-      <div><p className="eyebrow eyebrow-accent">The race centre</p><h2 id="race-centre-title">Your weekend. Across every grid.</h2>
-        <p className="text-[var(--ink-muted)]">Find the next race, explore the probabilities, and follow the series you love.</p></div>
-      <div className="race-count"><strong>{upcoming}</strong><span>scheduled races ahead</span></div>
-    </div>
-    <div className="race-pulse" aria-label="Calendar coverage">
-      <div><b>{thisWeek}</b><span>races in the next 7 days</span></div>
-      <div><b>{ready}</b><span>upcoming forecasts available</span></div>
-      <div><b>{feed.series.length}</b><span>racing series to explore</span></div>
-    </div>
-    <div className="series-filters" aria-label="Filter by racing series">
-      {[{ slug: 'all', sport: 'All series' }, { slug: 'favourites', sport: '★ Following' }, ...feed.series].map(s =>
-        <button key={s.slug} type="button" aria-pressed={series === s.slug} className="race-chip"
-          onClick={() => { setSeries(s.slug); setLimit(8); }}>{s.sport}</button>)}
-    </div>
+  return <>
     <div className="race-toolbar">
-      <div className="race-view-switch" aria-label="Race schedule view">
-        {[['upcoming', 'Upcoming'], ['recent', 'Results'], ['all', 'Full calendar']].map(([key, label]) =>
-          <button key={key} type="button" aria-pressed={view === key} onClick={() => { setView(key); setLimit(8); if (key !== 'upcoming') setReadyOnly(false); }}>{label}</button>)}
+      <div className="race-view-switch" role="group" aria-label="Race schedule view">
+        {tabs.map(([id, label]) => <button key={id} aria-pressed={id === schedule} onClick={() => switchTab(id)}>{label}</button>)}
       </div>
-      <label className="race-search"><span className="sr-only">Search races</span><span aria-hidden>⌕</span>
-        <input type="search" placeholder="Find a race or circuit…" value={query} onChange={e => { setQuery(e.target.value); setLimit(8); }} /></label>
+      <label className="ready-filter" hidden={schedule !== 'upcoming' && !scoped.some(ready)}>
+        <input type="checkbox" checked={readyOnly} onChange={e => switchTab('upcoming', e.target.checked)} /> Forecasts ready
+      </label>
+      <label className="race-search"><Icon name="search" />
+        <input type="search" aria-label="Search races" placeholder="Search races or circuits" value={query} onChange={e => { setQuery(e.target.value); setLimit(8); }} /></label>
     </div>
-    <div className="forecast-filter"><label><input type="checkbox" checked={readyOnly} onChange={e => { setReadyOnly(e.target.checked); if (e.target.checked) setView('upcoming'); setLimit(8); }} /> Forecasts ready</label><span>Only races with a published forecast</span></div>
-    <div className="race-workspace">
-      <div className="race-list">
-        <p className="mono-label race-list-caption" aria-live="polite">{filtered.length} races · dates in UTC</p>
-        {!filtered.length && <div className="race-empty"><h3>{series === 'favourites' && !favourites.length ? 'Build your own grid.' : 'No races in this view.'}</h3>
-          <p>{series === 'favourites' && !favourites.length ? 'Choose a race, then follow its series to keep it here.' : 'Try another series, clear your search, or explore the full calendar.'}</p>
-          <button className="btn-ghost" onClick={() => { setSeries('all'); setView('all'); setQuery(''); setReadyOnly(false); }}>Explore the calendar</button></div>}
-        {visible.map(event => <button key={event.id} type="button" className="race-row"
-          aria-pressed={selected?.id === event.id} onClick={() => { setSelectedId(event.id); setShareMessage(''); }}>
-          <span className="race-date">{displayDate(event.date)}<small>R{String(event.round).padStart(2, '0')}</small></span>
-          <span className="race-row-main"><span className="race-sport"><span className="race-series-dot" style={{ background: event.accent }} aria-hidden />{event.sport}</span>
-            <strong>{event.name}</strong><span className="race-row-location">{event.location || `${event.season} season`}</span></span>
-          <span className={`race-status race-status-${raceStatus(event, today)}`}>{STATUS[raceStatus(event, today)]}</span>
-          <span className="race-row-arrow" aria-hidden>↗</span>
-        </button>)}
-        {filtered.length > limit && <button className="btn-ghost race-more" onClick={() => setLimit(n => n + 12)}>Show more races</button>}
+    {!selected || !series ? <div className="empty-state">
+      <h3>{emptyFavourites ? 'Build your own grid.' : 'No races in this view.'}</h3>
+      <p>{emptyFavourites ? 'Choose a race, then follow its series to keep it here.' : schedule === 'upcoming' && !term ? 'No more races match this schedule. Browse results or switch seasons.' : 'Try another series or clear your search.'}</p>
+      {laterSeason && schedule === 'upcoming' && !term && !emptyFavourites &&
+        <Link className="primary" href={`/seasons/${laterSeason}/#race-centre`}>See the {laterSeason} calendar <Icon name="arrow" /></Link>}
+      <button className="secondary" onClick={() => { setQuery(''); setReadyOnly(false); navigate(new URLSearchParams({ schedule: 'all' })); }}>Explore the calendar</button>
+    </div> : <div className="race-workspace">
+      <div className="race-list" ref={list} aria-label="Races">
+        {visible.map(event => {
+          const [day, month] = event.date ? displayDate(event.date).split(' ') : ['R' + event.round, 'TBC'];
+          return <button key={event.id} className="race-row" aria-pressed={selected.id === event.id} onClick={() => pick(event)}>
+            <span className="race-date">{day}<small>{month}</small></span>
+            <span className="race-row-main">
+              <span><i style={{ background: event.accent }} /><span className="race-sport">{event.sport}</span> · R{String(event.round).padStart(2, '0')}</span>
+              <strong>{event.name}</strong>
+              <small>{ready(event) ? 'Forecast available' : event.location || STATUS[raceStatus(event, today)]}</small>
+            </span>
+            <span className="sr-only">{STATUS[raceStatus(event, today)]}</span><Icon name="right" />
+          </button>;
+        })}
+        {filtered.length > limit && <button className="secondary more" onClick={() => setLimit(n => n + 12)}>Show more races ({filtered.length - limit})</button>}
+        <p className="source-note" aria-live="polite">{filtered.length} events · Calendar dates</p>
       </div>
-      <aside className="race-focus" aria-label="Selected race forecast">
-        {selected ? <>
-          <div className="race-focus-top"><span className="eyebrow" style={{ color: "var(--ink-muted)" }}><span className="race-series-dot" style={{ background: selected.accent }} aria-hidden />{selected.sport} · Round {selected.round}</span>
-            <button type="button" className="follow-button" aria-pressed={favourites.includes(selected.slug)}
-              aria-label={`${favourites.includes(selected.slug) ? 'Unfollow' : 'Follow'} ${selected.sport}`}
-              onClick={() => toggleFavourite(selected.slug)}>{favourites.includes(selected.slug) ? '★ Following' : '☆ Follow'}</button></div>
-          <h3>{selected.name}</h3><p className="text-[var(--ink-muted)]">{displayDate(selected.date)} · {selected.season}</p>
-          <div className="race-share"><button type="button" onClick={shareRace}>Copy race link ↗</button><p role="status">{shareMessage}</p></div>
-          {canShowForecast ? <ForecastExplorer key={selected.id} event={selected} /> : <div className="forecast-pending"><span aria-hidden>◎</span><h4>{selected.completed ? 'The result is in.' : raceStatus(selected, today) === 'awaiting' ? 'Waiting for the result.' : 'The forecast is still taking shape.'}</h4>
-            <p>{selected.completed ? 'Open the series dashboard for classifications and the model’s race review.' : raceStatus(selected, today) === 'awaiting' ? 'The scheduled date has passed. A result has not been recorded in this feed.' : 'No verified race forecast is available here yet. Explore the series dashboard for more detail.'}</p></div>}
-          {evidence && <div className="race-evidence"><p className="mono-label">Does the model have an edge?</p><strong>{VERDICTS[evidence.verdict] ?? VERDICTS.unavailable}</strong>
-            {evidence.modelError !== null && evidence.baselineError !== null && <div className="evidence-values">
-              <span><b>{evidence.modelError.toFixed(2)}</b>Model</span><span><b>{evidence.baselineError.toFixed(2)}</b>{evidence.baseline}</span></div>}
-            <p>{evidence.rounds > 0 ? `Average position error · lower is better · ${evidence.rounds} paired rounds.` : evidence.note}</p>
-            <details><summary>What this comparison means</summary><p>{evidence.note}</p></details></div>}
-          <a className="btn-accent race-dashboard-link" href={selected.href}>Explore {selected.sport} <span aria-hidden>↗</span></a>
-          <ForecastStamp event={selected} today={today} />
-        </> : <div className="race-empty"><h3>A whole world of racing.</h3><p>Select a race to explore its forecast and the evidence behind it.</p></div>}
+      <aside className="race-focus" aria-label="Selected race" tabIndex={-1} ref={detail}>
+        <button className="back-list" onClick={() => { list.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus(); list.current?.scrollIntoView(); }}>
+          <Icon name="left" />Back to races</button>
+        <RaceDetails key={selected.id} event={selected} seasonPath={!!feed.season}
+          playAnother={pool.length ? playAnother : undefined} series={series} following={following} follow={follow}
+          today={today} canForecast={ready(selected)} />
       </aside>
-    </div>
-    <div className="race-feed-note"><p>Published forecasts, not live timing. {awaiting > 0 && `${awaiting} scheduled races are awaiting recorded results.`}</p>
-      <Link href="/docs">How the predictions work →</Link></div>
-  </section>;
-}
-function ForecastStamp({ event, today }: { event: RaceEvent; today: string }) {
-  const date = event.updatedAt?.slice(0, 10);
-  return <p className="forecast-stamp">{date && !Number.isNaN(Date.parse(date)) ? `Data updated ${displayDate(date)} ${date.slice(0, 4)}.` : 'Update time unavailable.'}
-    {isStale(event, today) && ' This snapshot may be out of date.'}</p>;
+    </div>}
+  </>;
 }

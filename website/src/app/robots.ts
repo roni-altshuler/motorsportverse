@@ -8,7 +8,7 @@ import type { MetadataRoute } from "next";
 // Required for static export — Next.js needs to know this route is static.
 export const dynamic = "force-static";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://motorsportverse.org";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://roni-altshuler.github.io/motorsportverse";
 
 const BASE = SITE_URL.replace(/\/$/, "");
 

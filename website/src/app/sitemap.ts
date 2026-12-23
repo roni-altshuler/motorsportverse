@@ -1,3 +1,5 @@
+import { getProjects } from '@/lib/registry';
+import { seasonIndex } from '@/lib/race-feed';
 import type { MetadataRoute } from "next";
 
 /**
@@ -12,7 +14,7 @@ import type { MetadataRoute } from "next";
 // Required for static export — Next.js needs to know this route is static.
 export const dynamic = "force-static";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://motorsportverse.org";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://roni-altshuler.github.io/motorsportverse";
 
 const BASE = SITE_URL.replace(/\/$/, "");
 
@@ -20,6 +22,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
   return [
     { url: `${BASE}/`, lastModified, changeFrequency: "daily", priority: 1.0 },
+    ...seasonIndex(getProjects()).years.map(year => ({ url: `${BASE}/seasons/${year}/`, lastModified })),
+    { url: `${BASE}/track-record/`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE}/projects`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE}/docs`, lastModified, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/contribute`, lastModified, changeFrequency: "monthly", priority: 0.4 },

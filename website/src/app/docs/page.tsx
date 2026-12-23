@@ -7,6 +7,11 @@ export const metadata: Metadata = {
 
 const SECTIONS = [
   {
+    title: "Season explorer",
+    body: "Archive coverage, source credits, replay model and validation.",
+    href: "https://github.com/roni-altshuler/motorsportverse/blob/main/docs/season-explorer.md",
+  },
+  {
     title: "Architecture",
     body: "How motorsport-core and motorsport-data layer beneath each sport project.",
     href: "https://github.com/roni-altshuler/motorsportverse/blob/main/docs/architecture.md",
@@ -37,12 +42,27 @@ export default function DocsPage() {
   return (
     <div className="shell section">
       <p className="eyebrow eyebrow-accent eyebrow-tick">Documentation</p>
-      <h1 className="display mt-3 text-5xl">Build on the core</h1>
+      <h1 className="display mt-3 text-5xl">How predictions work</h1>
       <p className="lead mt-4 max-w-2xl">
-        Everything you need to understand the ecosystem and ship a new motorsport project on top of
-        the shared infrastructure.
+        Each series publishes its own forecasts. The race centre shows win and podium
+        chances when a matching forecast is available before the race.
       </p>
-      <div className="mt-12 grid gap-5 sm:grid-cols-2">
+      <section className="my-10 max-w-3xl space-y-4 text-[var(--ink-muted)]">
+        <h2 className="text-3xl">Reading the numbers</h2>
+        <p>A 20% win chance means the model expects about one win in five comparable races.
+          Podium chances include wins. Each class and each sprint has its own field.</p>
+        <p>Saved picks show the order in a stored snapshot. These can change after a race.
+          Verified forecasts require an independent record of publication before the start.</p>
+        <h2 className="text-3xl">Playing an AI replay</h2>
+        <p>Choose a past race and make your pick. The replay model uses earlier finishes
+          in the same season, including recent form, wins and podiums.
+          It assumes the previous field returns, so newcomers can surprise it.</p>
+        <p>Reveal the winner to see how the model did. The comparison below the replay
+          counts earlier rounds where each approach picked the winner. The baseline
+          picks the previous winner. These historical backtests are separate from verified forecasts.</p>
+      </section>
+      <h2 className="text-3xl">Sources and development</h2>
+      <div className="mt-6 grid gap-5 sm:grid-cols-2">
         {SECTIONS.map((s) => (
           <a
             key={s.title}
