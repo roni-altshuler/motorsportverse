@@ -130,12 +130,6 @@ function Schedule({ feed, filter, linked, favourites, setPrefs, laterSeason }: {
   const series = feed.series.find(s => s.slug === selected?.slug);
   const pool = scoped.filter(e => e.id !== selected?.id && e.slug === selected?.slug && e.sessions?.some(s => s.replay))
     .sort((a, b) => b.round - a.round);
-  function playAnother() {
-    const race = pool.find(e => e.round < selected.round) ?? pool[0];
-    if (!race) return;
-    const session = race.sessions!.find(s => s.replay)!;
-    navigate(new URLSearchParams({ race: race.id, mode: 'replay', session: session.label }), { scroll: true });
-  }
   const following = selected && favourites.includes(selected.slug);
   const emptyFavourites = filter === 'favourites' && !scoped.length;
   function follow() {
@@ -198,7 +192,7 @@ function Schedule({ feed, filter, linked, favourites, setPrefs, laterSeason }: {
         <button className="back-list" onClick={() => { list.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus(); list.current?.scrollIntoView(); }}>
           <Icon name="left" />Back to races</button>
         <RaceDetails key={selected.id} event={selected} seasonPath={!!feed.season}
-          playAnother={pool.length ? playAnother : undefined} series={series} following={following} follow={follow}
+          replayOptions={pool} series={series} following={following} follow={follow}
           today={today} canForecast={ready(selected)} />
       </aside>
     </div>}

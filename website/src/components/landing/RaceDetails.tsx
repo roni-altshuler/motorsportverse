@@ -28,25 +28,33 @@ interface Props {
   follow: () => void;
   canForecast: boolean;
   seasonPath: boolean;
-  playAnother?: () => void;
+  replayOptions: RaceEvent[];
 }
 
-export function RaceDetails({ event, series, today, following, follow, canForecast, seasonPath, playAnother }: Props) {
+export function RaceDetails({ event, series, today, following, follow, canForecast, seasonPath, replayOptions }: Props) {
   const [message, setMessage] = useState('');
   const params = useSeasonQuery();
-  const [scope, setScope] = useState(params.get('session') ?? '');
+  const scope = params.get('session');
   const replay = params.get('mode') === 'replay';
   const markets = event.forecasts?.filter(m => m.date && m.date >= today) ?? [];
   const market = markets.find(m => m.session === scope) ?? markets[0];
   const result = event.sessions?.find(s => s.label === scope) ?? event.sessions?.[0];
   const labels = result ? event.sessions!.map(s => s.label) : canForecast ? markets.map(m => m.session) : [];
-  const table = series.tables?.find(t => t.scope === result?.scope) ?? series.tables?.[0];
+  const table = series.tables?.find(t => t.scope === result?.scope || t.label === market?.session) ?? series.tables?.[0];
+  const alternatives = replay && result?.replay
+    ? replayOptions.filter(race => race.sessions?.some(s => s.scope === result.scope && s.replay)) : [];
+  const another = alternatives.find(race => race.round < event.round) ?? alternatives[0];
+  function playAnother() {
+    const session = another?.sessions?.find(s => s.scope === result?.scope);
+    if (session) navigate(new URLSearchParams({ race: another.id, mode: 'replay', session: session.label }), { scroll: true });
+  }
   const updated = event.updatedAt?.slice(0, 10);
   async function share() {
     const url = new URL(location.href);
     if (seasonPath) url.pathname = asset(`/seasons/${event.season}/`);
     const query = new URLSearchParams({ race: event.id });
-    if (scope) query.set('session', scope);
+    const active = result?.label ?? market?.session;
+    if (active && labels.length > 1) query.set('session', active);
     if (replay) query.set('mode', 'replay');
     url.search = query.toString();
     url.hash = 'race-centre';
@@ -65,7 +73,12 @@ export function RaceDetails({ event, series, today, following, follow, canForeca
     <p className="race-location"><Icon name="calendar" size={14} />{displayDate(event.date)} {event.date?.slice(0, 4)}
       {event.location && <><Icon name="pin" size={14} />{event.location}</>}</p>
     {labels.length > 1 && <div className="race-view-switch" role="group" aria-label="Session">
-      {labels.map(label => <button key={label} aria-pressed={label === (result?.label ?? market?.session)} onClick={() => setScope(label)}>{label}</button>)}
+      {labels.map(label => <button key={label} aria-pressed={label === (result?.label ?? market?.session)} onClick={() => {
+        const next = new URLSearchParams(params);
+        next.set('session', label);
+        setMessage('');
+        navigate(next, { replace: true });
+      }}>{label}</button>)}
     </div>}
     {series.preview && <p className="source-note">Calendar preview · {series.sport === 'WRC' ? 'Rally start date' : 'Event weekend end date'}. Dates may change.</p>}
     {result?.replay && <div className="race-view-switch replay-switch" role="group" aria-label="Race analysis">
@@ -86,7 +99,7 @@ export function RaceDetails({ event, series, today, following, follow, canForeca
         <h4>{event.completed ? 'The result is in.' : raceStatus(event, today) === 'awaiting' ? 'Waiting for the result.' : 'No pre-race forecast available.'}</h4>
         <p>{event.completed ? 'This export does not include a confirmed finishing order.' : 'You can check the series dashboard for session updates.'}</p>
       </div>}
-    {replay && result?.replay && playAnother && <button className="secondary more" onClick={playAnother}>Play another race <Icon name="arrow" /></button>}
+    {another && <button className="secondary more" onClick={playAnother}>Play another race <Icon name="arrow" /></button>}
     {table && <div className="race-actions">
       {(['standings', 'compare'] as const).map(view => <button key={view} className="secondary" onClick={() =>
         navigate(new URLSearchParams({ view, series: series.slug, scope: table.scope }), { scroll: true })}>

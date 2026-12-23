@@ -76,15 +76,17 @@ function Comparison({ table, left, right, events, compare }: ComparisonProps) {
   const [message, setMessage] = useState('');
   const [mode, setMode] = useState('points');
   const shared = events.flatMap(e => {
-    const rows = e.sessions?.find(s => s.scope === table.scope)?.rows;
-    const a = rows?.find(([id]) => id === left.code)?.[1];
-    const b = rows?.find(([id]) => id === right.code)?.[1];
-    return a && b ? [{ round: e.round, name: e.name, a, b, id: e.id }] : [];
+    const session = e.sessions?.find(s => s.scope === table.scope);
+    if (!session) return [];
+    const a = session.rows.find(([id]) => id === left.code)?.[1];
+    const b = session.rows.find(([id]) => id === right.code)?.[1];
+    return a && b ? [{ round: e.round, name: e.name, a, b, id: e.id, session: session.label }] : [];
   }).sort((a, b) => a.round - b.round);
   const points = left.history.length > 0 && left.history.length === right.history.length
     ? left.history.map((a, i) => {
       const event = events.find(e => e.round === i + 1);
-      return { round: i + 1, name: event?.name ?? '', id: event?.id, a, b: right.history[i] };
+      const session = event?.sessions?.find(s => s.scope === table.scope);
+      return { round: i + 1, name: event?.name ?? '', id: session && event?.id, session: session?.label, a, b: right.history[i] };
     }) : [];
   const showPoints = points.length > 0 && (mode === 'points' || !shared.length);
   const wins = shared.filter(r => r.a < r.b).length;
@@ -126,7 +128,7 @@ function Comparison({ table, left, right, events, compare }: ComparisonProps) {
   </>;
 }
 
-interface Sample { round: number; name: string; a: number; b: number; id?: string }
+interface Sample { round: number; name: string; a: number; b: number; id?: string; session?: string }
 function Chart({ samples, points, left, right }: { samples: Sample[]; points: boolean; left: Ranking; right: Ranking }) {
   const [index, setIndex] = useState<number>();
   if (!samples.length) return <p className="empty-state">These two competitors have no shared results in this class.</p>;
@@ -161,7 +163,9 @@ function Chart({ samples, points, left, right }: { samples: Sample[]; points: bo
     </div>
     <div className="round-switch">
       <button className="icon-button" aria-label="Previous round" disabled={!at} onClick={() => setIndex(at - 1)}><Icon name="left" /></button>
-      <button className="round-link" disabled={!sample.id} onClick={() => sample.id && navigate(new URLSearchParams({ race: sample.id }), { scroll: true })}>R{sample.round} · {sample.name} <Icon name="arrow" size={14} /></button>
+      <button className="round-link" disabled={!sample.id} onClick={() => {
+        if (sample.id && sample.session) navigate(new URLSearchParams({ race: sample.id, session: sample.session }), { scroll: true });
+      }}>R{sample.round} · {sample.name} <Icon name="arrow" size={14} /></button>
       <button className="icon-button" aria-label="Next round" disabled={at === last} onClick={() => setIndex(at + 1)}><Icon name="right" /></button>
     </div>
   </div>;
