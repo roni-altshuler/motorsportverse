@@ -134,7 +134,7 @@ jobs:
           # committed snapshot. Every downstream build reads the snapshot offline,
           # so a flaky source can never ship wrong data — it just no-ops the run.
           F3_USE_LIVE_RESULTS: "1"
-        run: python -m f3_predictions.refresh --season 2026
+        run: python -m f3_predictions.refresh
 
       - name: Regenerate site dataset + continuous-learning artifacts
         if: steps.check.outputs.should_run == 'true'
@@ -143,9 +143,9 @@ jobs:
           # build is reproducible. export picks up real qualifying for the upcoming
           # round (post-quali forecast) and any newly-completed round's results.
           python -m f3_predictions.export
-          python -m f3_predictions.forward_eval --season 2026 --allow-empty
-          python -m f3_predictions.drift_report --season 2026 --allow-empty
-          python -m f3_predictions.promotion_decision --season 2026 --allow-empty
+          python -m f3_predictions.forward_eval --allow-empty
+          python -m f3_predictions.drift_report --allow-empty
+          python -m f3_predictions.promotion_decision --allow-empty
 
 
       - name: Publish evidence artifact

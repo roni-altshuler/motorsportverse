@@ -109,15 +109,15 @@ jobs:
         if: steps.check.outputs.should_run == 'true'
         env:
           INDYCAR_USE_LIVE_RESULTS: "1"
-        run: python -m indycar_predictions.refresh --season 2026
+        run: python -m indycar_predictions.refresh
 
       - name: Regenerate site dataset + continuous-learning artifacts
         if: steps.check.outputs.should_run == 'true'
         run: |
           python -m indycar_predictions.export
-          python -m indycar_predictions.forward_eval --season 2026 --allow-empty
-          python -m indycar_predictions.drift_report --season 2026 --allow-empty
-          python -m indycar_predictions.promotion_decision --season 2026 --allow-empty
+          python -m indycar_predictions.forward_eval --allow-empty
+          python -m indycar_predictions.drift_report --allow-empty
+          python -m indycar_predictions.promotion_decision --allow-empty
 
 
       - name: Publish evidence artifact

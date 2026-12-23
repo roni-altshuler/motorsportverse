@@ -69,14 +69,14 @@ jobs:
       - name: Re-pull the snapshot (guarded live archive fetch)
         if: steps.check.outputs.should_run == 'true'
         working-directory: projects/imsa-predictions
-        run: PYTHONPATH=src python -m imsa_predictions.refresh --season 2026 --skip-forward-eval
+        run: PYTHONPATH=src python -m imsa_predictions.refresh --skip-forward-eval
 
       - name: Regenerate site dataset (fresh processes pick up new rounds)
         if: steps.check.outputs.should_run == 'true'
         working-directory: projects/imsa-predictions
         run: |
           PYTHONPATH=src python -m imsa_predictions.export
-          PYTHONPATH=src python -m imsa_predictions.forward_eval --season 2026 --allow-empty
+          PYTHONPATH=src python -m imsa_predictions.forward_eval --allow-empty
 
 
       - name: Publish evidence artifact

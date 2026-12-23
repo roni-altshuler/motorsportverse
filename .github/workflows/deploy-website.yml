@@ -75,51 +75,51 @@ jobs:
       - name: Generate F2 data
         run: |
           python -m f2_predictions.export
-          python -m f2_predictions.forward_eval --season 2026 --allow-empty
-          python -m f2_predictions.drift_report --season 2026 --allow-empty
-          python -m f2_predictions.promotion_decision --season 2026 --allow-empty
+          python -m f2_predictions.forward_eval --allow-empty
+          python -m f2_predictions.drift_report --allow-empty
+          python -m f2_predictions.promotion_decision --allow-empty
       - name: Generate F3 data
         run: |
           python -m f3_predictions.export
-          python -m f3_predictions.forward_eval --season 2026 --allow-empty
-          python -m f3_predictions.drift_report --season 2026 --allow-empty
-          python -m f3_predictions.promotion_decision --season 2026 --allow-empty
+          python -m f3_predictions.forward_eval --allow-empty
+          python -m f3_predictions.drift_report --allow-empty
+          python -m f3_predictions.promotion_decision --allow-empty
       - name: Generate Formula E data
         run: |
           python -m formula_e_predictions.export
-          python -m formula_e_predictions.forward_eval --season 2026 --allow-empty
-          python -m formula_e_predictions.drift_report --season 2026 --allow-empty
-          python -m formula_e_predictions.promotion_decision --season 2026 --allow-empty
+          python -m formula_e_predictions.forward_eval --allow-empty
+          python -m formula_e_predictions.drift_report --allow-empty
+          python -m formula_e_predictions.promotion_decision --allow-empty
       - name: Generate NASCAR data
         run: |
           python -m nascar_predictions.export
-          python -m nascar_predictions.forward_eval --season 2026 --allow-empty
-          python -m nascar_predictions.drift_report --season 2026 --allow-empty
-          python -m nascar_predictions.promotion_decision --season 2026 --allow-empty
+          python -m nascar_predictions.forward_eval --allow-empty
+          python -m nascar_predictions.drift_report --allow-empty
+          python -m nascar_predictions.promotion_decision --allow-empty
       - name: Generate IndyCar data
         run: |
           python -m indycar_predictions.export
-          python -m indycar_predictions.forward_eval --season 2026 --allow-empty
-          python -m indycar_predictions.drift_report --season 2026 --allow-empty
-          python -m indycar_predictions.promotion_decision --season 2026 --allow-empty
+          python -m indycar_predictions.forward_eval --allow-empty
+          python -m indycar_predictions.drift_report --allow-empty
+          python -m indycar_predictions.promotion_decision --allow-empty
       - name: Generate MotoGP data
         # MotoGP folds drift + rolling-Brier into model_health via export/forward_eval,
         # so there is no separate drift_report / promotion_decision module to run.
         run: |
           python -m motogp_predictions.export
-          python -m motogp_predictions.forward_eval --season 2026 --allow-empty
+          python -m motogp_predictions.forward_eval --allow-empty
       - name: Generate WRC data
         run: |
           python -m wrc_predictions.export
-          python -m wrc_predictions.forward_eval --season 2026 --allow-empty
+          python -m wrc_predictions.forward_eval --allow-empty
       - name: Generate WEC data
         run: |
           python -m wec_predictions.export
-          python -m wec_predictions.forward_eval --season 2026 --allow-empty
+          python -m wec_predictions.forward_eval --allow-empty
       - name: Generate IMSA data
         run: |
           python -m imsa_predictions.export
-          python -m imsa_predictions.forward_eval --season 2026 --allow-empty
+          python -m imsa_predictions.forward_eval --allow-empty
 
       # --- Ecosystem hub (root) ---
       - name: Build ecosystem website

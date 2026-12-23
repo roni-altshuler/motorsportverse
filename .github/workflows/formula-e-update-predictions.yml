@@ -118,15 +118,15 @@ jobs:
           # snapshot. Every downstream build reads the snapshot offline, so a
           # flaky source can never ship wrong data — it just no-ops the run.
           FE_USE_LIVE_RESULTS: "1"
-        run: python -m formula_e_predictions.refresh --season 2026
+        run: python -m formula_e_predictions.refresh
 
       - name: Regenerate site dataset + continuous-learning artifacts
         if: steps.check.outputs.should_run == 'true'
         run: |
           python -m formula_e_predictions.export
-          python -m formula_e_predictions.forward_eval --season 2026 --allow-empty
-          python -m formula_e_predictions.drift_report --season 2026 --allow-empty
-          python -m formula_e_predictions.promotion_decision --season 2026 --allow-empty
+          python -m formula_e_predictions.forward_eval --allow-empty
+          python -m formula_e_predictions.drift_report --allow-empty
+          python -m formula_e_predictions.promotion_decision --allow-empty
 
 
       - name: Publish evidence artifact
